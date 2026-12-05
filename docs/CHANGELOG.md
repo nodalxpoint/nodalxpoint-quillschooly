@@ -5,6 +5,17 @@ Rules for this file are in [CLAUDE.md](../CLAUDE.md) section 5 ("Documentation")
 
 ---
 
+## 2026-12-05 (3): site also served at nodalxpoint.com/quillschool (multi-zones)
+
+- **What:** `basePath` now comes from the `BASE_PATH` env var. A second Vercel project built with `BASE_PATH=/quillschool` is proxied by nodalxpoint.com (rewrite in NodalXPoint_UI `next.config.ts`), so the site opens at nodalxpoint.com/quillschool with that URL kept in the address bar. quillschool.com is unchanged (`BASE_PATH` not set).
+- **Why:** the user wants nodalxpoint.com/quillschool to show this website.
+- **Files:** `next.config.mjs` (basePath + `NEXT_PUBLIC_BASE_PATH`), `src/data/site.js` (`BASE_PATH`, `asset()`; dashboard screenshot `src` uses it, because `next/image` does not add basePath), `CLAUDE.md` section 8.
+- **SEO:** canonical, og:url, JSON-LD and sitemap still use quillschool.com in both builds, so the /quillschool copy points search engines to quillschool.com.
+- **Test:**
+  - `npm run build` passes with and without `BASE_PATH=/quillschool` (23 routes each). Root build keeps `/images/...`; zone build uses `/quillschool/images/...`.
+  - Local proxy test: zone on :3101, NodalXPoint_UI on :3100 with `QUILLSCHOOL_ZONE_URL=http://localhost:3101`. Through :3100: `/quillschool`, `/features`, `/pricing`, `/solutions/accountant`, `/resources/faqs`, `/about`, `/contact`, `/privacy`, `/terms`, `/llms.txt`, `icon.svg`, `opengraph-image`, the screenshot and the optimised image all 200; all 13 `_next` JS/CSS files 200; `/quillschool/nope` 404; home `h1` rendered; canonical `https://quillschool.com/features` on /features.
+- **Spelling check:** all `src/`, `CLAUDE.md`, `README.md` and `docs/` words reviewed; no mistakes found.
+
 ## 2026-12-05 (2): removeChild crash fix, real screenshot, NodalXpoint brand, legal pages, docs
 
 ### 1. Fixed: `NotFoundError: Failed to execute 'removeChild' on 'Node'`

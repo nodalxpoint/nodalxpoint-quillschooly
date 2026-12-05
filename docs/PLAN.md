@@ -82,3 +82,9 @@ Not yet tested (needs a real browser):
 - Real dashboard screenshot on home, /features, super-admin and school-admin pages, and /about.
 - `/privacy` and `/terms` added. Build passes with 23 routes; `scripts/health.py` finds all 16 pages OK and 24 internal links OK.
 - Details: [CHANGELOG.md](CHANGELOG.md).
+
+## Update 2026-12-05 (3): nodalxpoint.com/quillschool
+
+- `BASE_PATH` env sets `basePath`; second Vercel project with `BASE_PATH=/quillschool` is proxied by nodalxpoint.com. See CLAUDE.md section 8.
+- Builds pass with and without `BASE_PATH`. Proxy test through NodalXPoint_UI: 15 URLs 200, 13 `_next` assets 200, unknown route 404, canonical stays on quillschool.com. Details: [CHANGELOG.md](CHANGELOG.md).
+- Not yet tested: the real Vercel deployment (needs the zone project and `QUILLSCHOOL_ZONE_URL` set by the user).

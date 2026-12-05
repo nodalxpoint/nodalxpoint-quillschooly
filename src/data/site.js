@@ -16,6 +16,11 @@ export const SITE = {
   loginUrl: "https://quillschool.com/login",
 };
 
+// "" on quillschool.com, "/quillschool" on the zone served at nodalxpoint.com/quillschool.
+// next/image and plain <img> do not add basePath, so files in /public go through asset().
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+export const asset = (p) => BASE_PATH + p;
+
 export const tel = "tel:" + SITE.phone.replace(/\s/g, "");
 export const waLink = (text = "Hi, I would like a demo of QuillSchool.") =>
   "https://wa.me/" + SITE.wa + "?text=" + encodeURIComponent(text);
@@ -43,7 +48,7 @@ export const ABOUT = {
 // Real screens from the QuillSchool app (demo school account). Mocks in Mocks.js are only for screens we have no screenshot of.
 export const SHOTS = {
   dashboard: {
-    src: "/images/quillschool-dashboard.png", w: 1920, h: 892, url: "quillschool.com",
+    src: asset("/images/quillschool-dashboard.png"), w: 1920, h: 892, url: "quillschool.com",
     alt: "QuillSchool admin dashboard showing total active students, faculty members, total notices, attendance rate and the operational launchpad shortcuts",
     caption: "The real QuillSchool admin dashboard, from a demo school account.",
   },

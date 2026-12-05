@@ -185,3 +185,19 @@ Nav: Home, Features, Solutions (dropdown), Pricing, Resources (dropdown: How it 
 - More product screenshots (students, attendance, exams, fees, WhatsApp alert on a phone) to replace the remaining mocks. Done so far: admin dashboard (`public/images/quillschool-dashboard.png`, received 2026-12-05).
 - Legal review of `/privacy` and `/terms` (written 2026-12-05 from confirmed facts; not yet reviewed by a lawyer). Also confirm: registered office address, a named grievance officer (DPDP Act), refund/cancellation terms, and where data is hosted.
 - Is NodalXpoint's own logo file available? The site currently uses a text wordmark matching nodalxpoint.com.
+
+## 8. Two deployments: quillschool.com and nodalxpoint.com/quillschool
+
+The same repo is deployed twice on Vercel (Next.js multi-zones):
+
+| Vercel project | `BASE_PATH` env | Served at |
+|---|---|---|
+| quillschooly | not set | quillschool.com (root) |
+| quillschool-zone | `/quillschool` | its `*.vercel.app` URL; nodalxpoint.com rewrites `/quillschool/*` to it (NodalXPoint_UI `next.config.ts`, env `QUILLSCHOOL_ZONE_URL`) |
+
+Rules:
+- `next.config.mjs` sets `basePath` from `BASE_PATH`. `next/link`, `usePathname`, metadata files and `_next` assets handle it automatically.
+- `next/image` and `<img>` do **not** add basePath: every file from `public/` must go through `asset("/images/...")` from `site.js`.
+- Canonical / og:url / JSON-LD / sitemap stay on `SITE.url` (quillschool.com) in both builds, so the `/quillschool` copy is not duplicate content. Do not change `metadataBase` per deployment.
+- `BASE_PATH` must be set for both `next build` and `next start`. In Git Bash on Windows add `MSYS_NO_PATHCONV=1`.
+- Test both builds when touching routing, images or config: `npm run build` (root) and `BASE_PATH=/quillschool npm run build` + the proxy test in the workspace `../CLAUDE.md`.
