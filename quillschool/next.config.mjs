@@ -2,6 +2,9 @@
 // Inside the NodalXPoint site it is built by ../scripts/build-quillschool.mjs with
 // BASE_PATH=/quillschool and STATIC_EXPORT=1: the static HTML in `out/` is copied to
 // ../public/quillschool and served at nodalxpoint.com/quillschool. See ../CLAUDE.md.
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
 const basePath = (process.env.BASE_PATH || "").replace(/\/+$/, "");
 const staticExport = process.env.STATIC_EXPORT === "1";
 
@@ -12,7 +15,7 @@ const nextConfig = {
   // next/image does not add basePath to `src`; site.js reads this to prefix public files.
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   // This app lives inside the NodalXPoint repo, which has its own lockfile one level up.
-  turbopack: { root: import.meta.dirname },
+  turbopack: { root: dirname(fileURLToPath(import.meta.url)) },
   ...(staticExport && {
     output: "export",
     // A static export has no image optimisation server.

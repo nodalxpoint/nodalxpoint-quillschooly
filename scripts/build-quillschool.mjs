@@ -3,9 +3,10 @@
 // nodalxpoint.com/quillschool. Runs before `next build` (see package.json "build").
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = join(import.meta.dirname, "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const app = join(root, "quillschool");
 const target = join(root, "public", "quillschool");
 const env = { ...process.env, BASE_PATH: "/quillschool", STATIC_EXPORT: "1" };
