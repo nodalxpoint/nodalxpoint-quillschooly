@@ -1,203 +1,113 @@
-@AGENTS.md
+# NodalXPoint company website
 
-# QuillSchool marketing website
+Marketing website of **NodalXpoint Private Limited**, an IT services company: software development,
+QA testing, maintenance, third-party implementation, technology expertise, industries, work and careers.
+Repo: **github.com/nodalxpoint/nodalxpoint-quillschooly** (branch `main`), one Vercel project (nodalxpoint-quillschooly.vercel.app), meant for nodalxpoint.com.
+Goal: explain the services and get leads through the contact form, phone and brochure download.
 
-Public marketing site for **QuillSchool**, a school ERP (school management system) for Indian schools.
-Product of **NodalXpoint Private Limited**. Goal of the site: explain the product, show pricing, and get
-schools to **book a demo** (primary conversion) or call/WhatsApp.
-
-The ERP app itself is NOT in this repo. It lives at `https://quillschool.com/login`; we only link to it.
-
-Source of truth for product facts: `QuillSchool Brochure.pdf` (13 pages, summarised below).
-Visual reference for the hero layout: the "Manage Your School Smarter, Together" mockup (layout only; colours come from the brochure).
+The same repo also contains the QuillSchool website (`quillschool/`), served at **/quillschool** (section 4).
 
 ---
 
 ## 1. Stack and commands
 
-- Next.js **16.5** App Router, Turbopack, React 19.2. **Plain JavaScript** (`.js`), not TypeScript. `tsconfig.json` exists only for the `@/*` path alias and type checking during build.
-- Source lives in `src/` (`src/app`, `src/components`, `src/data`). Alias `@/*` -> `src/*`.
-- Styling: one global stylesheet, `src/app/globals.css`, plain CSS with custom properties. No Tailwind, no CSS-in-JS.
-- Animation: **GSAP** + ScrollTrigger only (already installed). No other animation libraries.
-- Fonts: `next/font/google`, Plus Jakarta Sans (display) and Inter (body).
-- Config: `next.config.mjs` is the only config file.
-- Commands:
-  - `npm run dev` - dev server on :3000
-  - `npm run build` - production build. **Must pass after every phase.**
-  - `npm start` - serve the build (used for route smoke tests)
-- `next lint` no longer exists in Next 16 and ESLint is not installed. Do not add lint scripts without asking.
+- Next.js **16** App Router (`next dev --webpack`), React 19, **TypeScript**, React Compiler (`reactCompiler: true`).
+- Styling: **Tailwind CSS v4** (`@import "tailwindcss"` + `@theme` tokens in `src/app/globals.css`). Helpers: `clsx`, `tailwind-merge`, `class-variance-authority`.
+- Motion: `framer-motion` (shared variants in `src/lib/motion.ts`), `lenis` smooth scroll, `react-countup`, `react-intersection-observer`.
+- Icons: `react-icons`. Forms: `react-hook-form` + `zod`. Toasts: `sonner`. Email: `@emailjs/browser`.
+- Alias `@/*` → `src/*`.
+- Commands: `npm run dev` (:3000), `npm run build` (builds QuillSchool first, then this site; **must pass**), `npm start`, `npm run lint` (ESLint 9), `npm run build:quillschool` (only the QuillSchool export).
 
-### Next.js 16 rules (read `node_modules/next/dist/docs/` before using an API you are unsure of)
-- `params` / `searchParams` are **Promises**: `const { slug } = await params`.
-- Metadata via `export const metadata` / `generateMetadata`; robots, sitemap, icons, OG images via file conventions in `src/app`.
-- Server Components by default. Add `"use client"` only for state, effects, event handlers, GSAP.
-- `middleware` is renamed `proxy`. We do not need either.
+Next.js 16 rules: `params` / `searchParams` are Promises (`const { slug } = await params`). `middleware` is renamed `proxy`. Read `node_modules/next/dist/docs/` before using an unfamiliar API.
 
-## 2. Product facts (do not invent beyond these)
+## 2. Project structure
 
-**Tagline:** One Platform. Complete School Management.
-**Description:** A centralised digital platform to manage students, teachers, academics, attendance, examinations, fees, communication and school operations, all from one place.
+```
+src/app/            routes (page.tsx per route, [slug] for detail pages with generateStaticParams)
+src/components/
+  common/           shared blocks: FAQ, PageHero, ProcessTimeline, FeatureShowcase, SectionBadge
+  layout/           Navbar (Desktop/Mobile/MegaMenu/Dropdown/Logo), Footer, ScrollToTop
+  sections/<Page>/  sections used by one page (About, Careers, Contact, Hero, Home, Industries,
+                    Leadership, Services/{Maintenance,QA-Testing,SoftwareDevelopment,thirdpartyImp}, Technology)
+src/data/           all page content (navigation, services, technologies, industries, projects, process, stats, policies...)
+src/lib/            motion variants, industriesData
+src/types/          TypeScript types for data
+src/assets/         images imported by code (project screenshots)
+public/             static files: brochure PDF, hero images, Google site-verification file
+```
 
-**15 modules:** Dashboard, Students, Faculty, Classes, Sessions, Attendance, Timetable, Exams, Fee Collection, Reports, Notice Board, UDISE+, Users & Roles, Remarks, Configuration.
+Each page renders `<Navbar />` and `<Footer />` itself (the root layout only sets font and metadata).
 
-| Area | Confirmed capabilities |
+## 3. Pages
+
+| Route | Content |
 |---|---|
-| Dashboard | Active students, faculty members, total notices, attendance rate; weekly institutional attendance chart; Operational Launchpad shortcuts: Add New Student, Add Faculty, Exam Marks, Assign Class Teacher |
-| Sessions / Classes / Subjects | New sessions stay inactive until activated; teachers then promote students to the next class. Add/view/edit classes (standards). Subjects with title + unique course code |
-| Students | Add student: first/last name, gender, DOB, admission date, roll number, class, section, target academic session. Parent linkage: create new parent or link existing. Directory filter by name, session, class, section; view/edit/delete |
-| UDISE+ | Records with PEN, academic session, status (Filed / Pending); search a student then add; update any time |
-| Faculty | Register: name, official email, employee code, highest qualification, joining date. Class teacher assignment by session/class/section, linked to active session, removable. Subjects add/edit/delete |
-| Attendance | View, take or change by session, class, section, date. Fetch students, mark Present/Absent |
-| Remarks | Category, severity, observation, **parent-view toggle** |
-| Timetable | Day, period, subject, teacher, start/end time, room or lab. Daily and weekly view |
-| Exams | 1 Exam term (session, name, start/end; one active exam at a time) -> 2 Subject paper (class, subject, exam date checked against exam period, max + passing marks) -> 3 Examination teacher (by session/class/section/subject/exam; role conduct or evaluate) -> 4 Marks (filter, enter, update) |
-| Fees | Collect fees per class/section; record payment (mode, reference no., remarks); waive fee or remove fine with reason; apply discount; send reminder; pay in advance (3 months, 6 months, all remaining); invoice for every transaction. Fee structure: tuition, admission, facility, examination, registration, other; amount + optional due day. Late fee rules per class and session: flat fine per overdue month, grace days. Percentage discounts by fee type with status. Student fee report filters (session, class, section, status, fee type, month), Excel export. Fee history per student and session |
-| Reports | Report cards by session/class/section/exam, bulk download. Student directory with gender filter, CSV export |
-| Notices | Title, description, audience, publish date, expiry date. Audience: entire school, a specific student or class, one teacher or all teachers. Notice board: recent notices from teachers and admin; class notices |
-| Communication | **WhatsApp notifications** (absence alerts when a child is marked absent; message credits). **SMS is used in some cases** - mention it only as a secondary channel ("WhatsApp, and SMS where needed"). Never promise SMS quantities, SMS plans, email campaigns, or a mobile app |
-| Backup | Automatic data backup (all plans) |
+| `/` | Hero, services, process, stats, work, testimonials, CTA |
+| `/about`, `/about/our-story`, `/about/leadership`, `/about/policies` | Company, story, team, policies |
+| `/services` | Overview, brochure download |
+| `/services/software-development[/slug]` | web-app, mobile-app, java, php, python, dotnet, ui-ux |
+| `/services/qa-testing[/slug]` | manual-testing, automation-testing, api-testing |
+| `/services/maintenance`, `/services/third-party-implementation` | |
+| `/technology[/slug]` | clouds, ai-ml, data-science, blockchain, devops |
+| `/industries[/slug]` | healthcare, education, ecommerce, finance |
+| `/work[/slug]` | khilat, schoolerp, restaurant-ordering |
+| `/careers`, `/contact` | Roles; EmailJS contact form |
+| `/quillschool/*` | QuillSchool website, static export from `quillschool/` (section 4) |
 
-**Roles (role-based access):**
-- **Super Admin** - school owner/management. Full control including user management.
-- **School Admin** - principal/office head. Same full access, for day-to-day running.
-- **Accountant** - Fee Collection only (fees, late fee rules, fee structure, fee reports, history, discounts).
-- **Exam Controller** - Exams only (term setup, subject papers, marks, examination teachers).
-- **Teachers** and **Parents** are users of the system (teachers take attendance, enter marks as examination teachers, promote students, publish class notices; parents receive WhatsApp alerts and see parent-view remarks). Describe them only with these facts.
+Navigation lives in `src/data/navigation.ts` (mega menus). Add a new page there and in the footer `COLUMNS`.
 
-Access matrix: Super Admin + School Admin = all modules. Accountant = Fee Collection. Exam Controller = Exams.
+## 4. QuillSchool at /quillschool
 
-**Pricing (per active student, excl. 18% GST):**
+`quillschool/` is a separate Next.js app (plain JS, its own `package.json`, its own `CLAUDE.md`: read it before editing).
+It is built as **static HTML** and served by this app:
 
-| | Basic | Premium (most popular) | Pro |
-|---|---|---|---|
-| Per student / month | ₹6 | ₹9 | ₹14 |
-| Per student / year | ₹72 | ₹108 | ₹168 |
-| All 15 modules | yes | yes | yes |
-| WhatsApp absence alerts | - | Free | Free |
-| Automatic data backup | yes | yes | yes |
-| WhatsApp messages / student / month | - | 5 | 12 |
-| Same-day priority support | - | - | yes |
-| On-site staff training | - | - | yes |
-| Year-end printout of all records | - | - | yes |
-
-Rules: billed once per academic session on the active student count; minimum billing ₹1,500 per school per month; extra WhatsApp messages ₹0.25 each; unused credits do not carry forward.
-Worked example: Premium, 400 students = ₹3,600/month and 2,000 WhatsApp messages/month + free absence alerts.
-
-**Contact:** phone +91 84308 64255 (WhatsApp `918430864255`), email lesani@nodalxpoint.com, company site nodalxpoint.com, ERP login quillschool.com/login. Company name is written **NodalXpoint Private Limited** (one word, capital X).
-
-### Content rules
-- Language: **English** (Indian English spelling: centralised, organised, enrol). No Hinglish in UI copy.
-- Never invent: customer counts, testimonials, school logos, awards, ratings, uptime %, integrations, homework, leave management, transport, library, hostel, payroll, mobile apps, online payment gateways. If a section needs these, leave it out or ask.
-- Numbers in UI mocks (1,248 students, 94% etc.) are **sample data**; mark mock screens as illustrative where context could mislead.
-- Sample names: Aarav Sharma, Diya Meena, Kabir Singh; teachers Mrs. R. Verma, Mr. A. Khan, Ms. S. Gupta, Mr. Joshi.
-- Currency: `₹` with Indian grouping (`toLocaleString("en-IN")`).
-- All product data lives in `src/data/site.js`. Components read from it; do not hard-code facts in JSX.
-
-## 3. Design system (brochure-derived, blue)
-
-### Colour tokens (defined in `:root` in `globals.css`; use tokens, never raw hex in components)
-| Token | Value | Use |
-|---|---|---|
-| `--blue` | `#1D4ED8` | Primary: buttons, links, active states, key numbers |
-| `--blue-d` | `#1E40AF` | Primary hover/pressed |
-| `--blue-l` | `#93B4F8` | Chart bars, accents on dark |
-| `--blue-50` | `#EEF3FE` | Chips, soft fills, icon tiles |
-| `--navy` | `#0B1B45` | Headings, dark sections, sidebar of mock screens |
-| `--navy-2` | `#132A66` | Cards on dark sections |
-| `--ink` | `#0B1B45` | Body headings text (same as navy) |
-| `--mute` | `#55617A` | Secondary text |
-| `--bg-soft` | `#F3F6FD` | Alternate section background |
-| `--line` | `#DDE5F4` | Borders, dividers |
-| `--ok` / `--ok-bg` | `#15803D` / `#DCFCE7` | Present, Pass, Filed |
-| `--warn` / `--warn-bg` | `#B45309` / `#FEF3C7` | Pending, Absent |
-| `--wa` | `#25D366` | WhatsApp only |
-
-Contrast: body text on white must be >= 4.5:1 (`--mute` passes). Never put `--blue-l` text on white.
-
-### Typography
-- Display: Plus Jakarta Sans 700/800, letter-spacing `-0.02em`, line-height 1.1.
-- Body: Inter 400/500/600, line-height 1.6, base 16px.
-- Scale: h1 `clamp(2.2rem, 4.6vw, 3.6rem)`, h2 `clamp(1.8rem, 3.4vw, 2.7rem)`, h3 `1.2-1.4rem`, lead `1.1rem`.
-- Eyebrow (brochure style): uppercase, `.14em` tracking, 0.8rem, 700, `--blue`, preceded by a 32px line.
-
-### Shape, spacing, depth
-- Radius: cards 18px, buttons 12px, chips/pills 999px, mock screens 20px.
-- Section padding 5.5rem desktop, 4rem mobile. Container `min(1200px, 92%)`.
-- Shadows: soft and blue-tinted, `0 24px 48px -24px rgb(11 27 69 / .25)`.
-- Alternate white / `--bg-soft` sections; use **navy** sections for emphasis (portals, exams, why-us, CTA), mirroring the brochure rhythm.
-
-### Components (class names in `globals.css`)
-`btn` (`--solid`, `--line`, `--white`, `--lg`), `eyebrow`, `pill`, `chip`, `card`, `ico` (icon tile), `section` (`--soft`, `--navy`), mock screens (`mock`, `app` sidebar + main), `table-mock`, `badge` (`--ok`, `--warn`), `faq`, `cta`.
-Icons: inline SVG via `src/components/ui/Icon.js` (24px grid, stroke 1.8). Add new icons there, no icon libraries.
-Logo: quill on a rounded blue tile (`Logo` in `src/components/svg/Illustrations.js`).
-
-### Motion
-- GSAP reveals via `data-reveal` (+ `data-delay`) and counters via `data-count`, handled in `ScrollFx.js`.
-- Pinned portals scroll on desktop only (>900px). Everything must work with JS off and with `prefers-reduced-motion`.
-
-## 4. Information architecture
-
-| Route | Purpose |
-|---|---|
-| `/` | Home: hero + dashboard mock, module strip, feature highlights + **real dashboard screenshot**, modules, role portals scroll, stats, communication (WhatsApp), how it works, why-us, pricing teaser, About band (NodalXpoint), FAQ, CTA |
-| `/features` | All 15 modules in brochure sections; real screenshot for the dashboard section, UI mocks for the rest |
-| `/solutions` | Role overview |
-| `/solutions/[slug]` | super-admin, school-admin, accountant, exam-controller, teachers, parents |
-| `/pricing` | Plans, comparison table, cost calculator, WhatsApp credits, billing notes, pricing FAQs |
-| `/resources/how-it-works` | Onboarding steps + why choose |
-| `/resources/faqs` | All FAQs (FAQPage JSON-LD) |
-| `/contact` | Book a demo form (mailto + WhatsApp), contact details |
-| `/about` | What QuillSchool is, who makes it (NodalXpoint), key facts, modules (AboutPage JSON-LD) |
-| `/llms.txt` | Plain-text product summary for AI assistants, generated from `site.js` (route handler, force-static) |
-| `/privacy` | Privacy Policy (text in `src/data/legal.js`, rendered by `LegalPage`) |
-| `/terms` | Terms of Service (same) |
-| `not-found` | Custom 404 |
-
-Nav: Home, Features, Solutions (dropdown), Pricing, Resources (dropdown: How it works, FAQs, About us, Contact); CTAs "Login" (text link), "Book a Demo" (solid). Footer bottom: Privacy Policy, Terms of Service.
-
-## 5. Development rules
-
-- Work **phase-wise**. After each phase: `npm run build` must pass, then smoke-test every route (HTTP 200 + key text), then review (copy accuracy vs section 2, responsive at 375 / 768 / 1280, keyboard focus, reduced motion). Record results in `docs/PLAN.md`.
-- Keep components small and data-driven. One component per file, PascalCase file names, default export.
-- Server Components unless interactivity is needed.
-- Accessibility: semantic landmarks, one `h1` per page, labelled form fields, `aria-expanded` on toggles, visible `:focus-visible`, decorative SVG `aria-hidden`, alt text on images, colour contrast AA.
-- SEO: every page builds metadata with `pageMeta({ title, description, path })` from `src/lib/seo.js` (title, description, canonical, its own og:title/og:url, twitter). Never set `openGraph` in a page by hand, and never put a page-specific `url` in the layout's openGraph. Titles <= ~60 chars before " | QuillSchool", descriptions 120-160 chars. Sitemap generated from data; add every new route to `sitemap.js` and `llms.txt/route.js`.
-- JSON-LD: layout has one `@graph` (Organization = NodalXpoint `@id` nodalxpoint.com/#organization, WebSite, SoftwareApplication with offers); FAQPage (FAQ sections); BreadcrumbList (PageHero; crumbs without a link are left out of the JSON-LD); AboutPage (/about). Reference the org/software by `@id`, do not duplicate them.
-- AEO/GEO: answer-first copy (a one-sentence definition before detail), question-style headings where natural, facts in lists/tables, FAQs in `FAQS` (they feed the FAQ pages, JSON-LD and `/llms.txt`). `robots.js` allows AI crawlers by name. Never add facts for SEO that section 2 does not confirm.
-- Company mention: QuillSchool is a product of **NodalXpoint Private Limited** (nodalxpoint.com). It appears in the footer, home "About us" band, `/about`, the FAQ "Who makes QuillSchool?", and JSON-LD. Company copy lives in `ABOUT` in `site.js`.
-- Screenshots: real product screenshots live in `public/images/` and are registered in `SHOTS` in `site.js` (src, width, height, alt, caption); render them with `<Screenshot id="..." />`. Prefer a real screenshot over a mock wherever one exists; mocks stay only for screens we have no screenshot of, and stay marked "illustrative".
-- NodalXpoint brand: the company wordmark is text, `<NxWordmark />` ("nodal" + teal "X" + "point", tokens `--nx` / `--nx-x`, taken from nodalxpoint.com). Use it only where the company is named (footer, About band, /about), never as the QuillSchool logo. In running text write "NodalXpoint Private Limited".
-- Legal pages: text lives in `src/data/legal.js`, built only from section 2 facts and how the site really works (no backend, no analytics, no cookies, self-hosted fonts). If you add analytics, cookies, a form backend or a new data use, update the Privacy Policy first and bump `LEGAL_UPDATED` in `site.js`. Never claim encryption type, server location, uptime or certifications unless confirmed.
-- Performance: no new heavy deps; images via `next/image`; keep client JS minimal.
-- No secrets in code. The contact form uses `mailto:` and WhatsApp deep links; there is no backend.
-- Do not commit unless the user asks.
-- **Documentation (required for every change):** add a dated entry to `docs/CHANGELOG.md` (what changed, why, files, how it was tested). Update this file when a rule, route, data shape or known issue changes, `docs/SEO.md` for SEO/AEO/GEO changes, and the test log in `docs/PLAN.md` after testing. Tell the user which docs were updated.
-
-## 6. Known issues (do not "fix" again)
-
-- **Hydration warning on `<body>` (e.g. `cz-shortcut-listen="true"`)**: caused by browser extensions (ColorZilla, Grammarly, password managers) adding attributes to `<html>`/`<body>` before React loads. Not a bug in our code. Fixed by `suppressHydrationWarning` on `<html>` and `<body>` in `src/app/layout.js` (it only silences attribute mismatches on those two elements, not their children). Do not remove it. Any hydration error that points *below* `<body>` is a real bug: fix the code (no `Date.now()`, `Math.random()`, `typeof window` branches or locale formatting in render).
-- **`NotFoundError: Failed to execute 'removeChild' on 'Node'` (stack shows `section`)**: caused by GSAP ScrollTrigger `pin`, which moves the pinned node into a `div.pin-spacer`. When React later unmounts the page it tries to remove the node from its original parent and crashes. Rule: **never pin a node whose parent React renders directly.** React owns an outer wrapper and GSAP pins the inner element (`PortalsScroll.js`: `div.ps-wrap` > `section#roles`, `pin: root.current.firstElementChild`). Tested with `scripts/navtest.mjs` (headless Edge over CDP: pin, client-navigate away, back) — 0 errors after, crash before.
-- WhatsApp: every WhatsApp link must go through `waLink()` in `site.js`, which uses `SITE.wa` = `918430864255` (+91 84308 64255). Never hard-code `wa.me` URLs.
-
-## 7. Open questions for the product team
-- Do parents and teachers get their own login screens? (Brochure lists only 4 admin roles.) Copy currently says what they *can do*, not that they have a dedicated app.
-- Real QuillSchool logo file (SVG/PNG). The drawn quill logo is still a placeholder.
-- More product screenshots (students, attendance, exams, fees, WhatsApp alert on a phone) to replace the remaining mocks. Done so far: admin dashboard (`public/images/quillschool-dashboard.png`, received 2026-12-05).
-- Legal review of `/privacy` and `/terms` (written 2026-12-05 from confirmed facts; not yet reviewed by a lawyer). Also confirm: registered office address, a named grievance officer (DPDP Act), refund/cancellation terms, and where data is hosted.
-- Is NodalXpoint's own logo file available? The site currently uses a text wordmark matching nodalxpoint.com.
-
-## 8. Two deployments: quillschool.com and nodalxpoint.com/quillschool
-
-The same repo is deployed twice on Vercel (Next.js multi-zones):
-
-| Vercel project | `BASE_PATH` env | Served at |
-|---|---|---|
-| quillschooly | not set | quillschool.com (root) |
-| quillschool-zone | `/quillschool` | its `*.vercel.app` URL; nodalxpoint.com rewrites `/quillschool/*` to it (NodalXPoint_UI `next.config.ts`, env `QUILLSCHOOL_ZONE_URL`) |
+1. `npm run build` runs `scripts/build-quillschool.mjs`: `npm ci` in `quillschool/` (on Vercel/CI or when `node_modules` is missing), then `next build` there with `BASE_PATH=/quillschool` and `STATIC_EXPORT=1` (`output: "export"`).
+2. The script copies `quillschool/out/` to `public/quillschool/` (generated, git-ignored).
+3. `next build` for this site. `next.config.ts` has `afterFiles` rewrites: `/quillschool` → `/quillschool/index.html`, `/quillschool/:path+` → `/quillschool/:path+.html`. Real files (JS, CSS, images, `llms.txt`, `sitemap.xml`) are served before the rewrites.
 
 Rules:
-- `next.config.mjs` sets `basePath` from `BASE_PATH`. `next/link`, `usePathname`, metadata files and `_next` assets handle it automatically.
-- `next/image` and `<img>` do **not** add basePath: every file from `public/` must go through `asset("/images/...")` from `site.js`.
-- Canonical / og:url / JSON-LD / sitemap stay on `SITE.url` (quillschool.com) in both builds, so the `/quillschool` copy is not duplicate content. Do not change `metadataBase` per deployment.
-- `BASE_PATH` must be set for both `next build` and `next start`. In Git Bash on Windows add `MSYS_NO_PATHCONV=1`.
-- Test both builds when touching routing, images or config: `npm run build` (root) and `BASE_PATH=/quillschool npm run build` + the proxy test in the workspace `../CLAUDE.md`.
+- Never add a route under `src/app/quillschool`; it would clash with the export.
+- Link to QuillSchool with `<a href="/quillschool">`, not `next/link` (different app, full page load).
+- QuillSchool must stay fully static: no server actions, API routes, dynamic rendering, `cookies()`/`headers()`, or image optimisation. Metadata routes need `export const dynamic = "force-static"`.
+- `npm run dev` does not rebuild QuillSchool. Run `npm run build:quillschool` once to see `/quillschool` in dev, or work on it directly: `cd quillschool && npm run dev` (served at the root of :3000 there).
+- `tsconfig.json`, ESLint and Tailwind (`@source not`) ignore `quillschool/` and `public/quillschool/`.
+- Canonical URLs of QuillSchool pages point to quillschool.com (from its `site.js`).
+
+## 5. Design guidelines
+
+Tokens in `@theme` (`globals.css`); use the Tailwind classes they create (`bg-canvas`, `text-node`, `border-line`...), not raw hex.
+
+| Token | Value | Use |
+|---|---|---|
+| `canvas` | `#faf9f6` | Page background (warm off-white) |
+| `surface` | `#ffffff` | Cards, panels, menus |
+| `node` | `#2e3192` | Primary brand indigo: buttons, links, accents |
+| `node-soft` | `#4b4fcb` | Hover / secondary emphasis |
+| `signal` | `#0e9f6e` | Data points, live figures |
+| `body` | `#14171f` | Main text |
+| `muted-ink` | `#6b7280` | Secondary text |
+| `line` | `#e7e4dd` | Hairline borders |
+
+- Backgrounds: `.node-grid` (dot grid) and `.grid-lines` utilities for hero/section texture.
+- Fonts: Geist is loaded in `layout.tsx`. `--font-display` / `--font-body` / `--font-mono` point to Space Grotesk / Inter / JetBrains Mono variables that are **not loaded** yet, so they fall back to the system sans/mono (open issue, section 7).
+- Motion: framer-motion with shared variants; `prefers-reduced-motion` turns animations off globally (keep it).
+- Light, clean, enterprise look: generous whitespace, rounded cards on `surface`, indigo accents, one `h1` per page.
+
+## 6. Development rules
+
+- Content lives in `src/data/*`; components read from it. Don't hard-code repeated copy in JSX.
+- One component per file, PascalCase file names, no spaces or typos in file/folder names. Rename with `git mv`; imports must match the file name's case exactly (Vercel builds on Linux).
+- Client components (`"use client"`) only where needed (state, effects, framer-motion).
+- Every page exports `metadata` or `generateMetadata` with a unique title and description.
+- Images: `next/image`; static imports from `src/assets/` or files in `public/`.
+- Secrets: EmailJS keys are `NEXT_PUBLIC_EMAILJS_*` in `.env` (git-ignored) and in Vercel env vars. Never commit `.env`.
+- Spelling: English identifiers and UI copy, checked before commit. Code comments in English.
+- `npm run build` must pass before a push. Do not commit or push unless asked.
+
+## 7. Open issues
+
+- Fonts: Space Grotesk / Inter / JetBrains Mono referenced in `globals.css` are not loaded (only Geist is).
+- No `sitemap.ts` / `robots.ts` for the NodalXPoint pages yet. Layout metadata has no `metadataBase` / Open Graph.
+- README is the create-next-app boilerplate.
+- `npm ci` reports the root lockfile out of sync (npm nested-dependency issue); `npm install` works and is what Vercel runs.
+- `src/components/layout/Footer/Footer.tsx` has a Hinglish code comment about the Contact link.
