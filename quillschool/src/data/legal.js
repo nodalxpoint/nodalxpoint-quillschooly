@@ -124,7 +124,7 @@ export const TERMS = {
     {
       id: "whatsapp", h: "WhatsApp message credits",
       body: [
-        ["Premium includes 5 and Pro includes 12 WhatsApp messages per student per month. Basic does not include WhatsApp messages.", "WhatsApp absence alerts are free on Premium and Pro.", "Credits renew every month and unused credits do not carry forward.", "Extra messages cost ₹" + BILLING.extraMsg + " each."],
+        ["Premium includes 5 and Pro includes Multiple WhatsApp messages per student per month. Basic does not include WhatsApp messages.", "WhatsApp absence alerts are free on Premium and Pro.", "Credits renew every month and unused credits do not carry forward.", "Extra messages cost ₹" + BILLING.extraMsg + " each."],
         "Message delivery depends on WhatsApp, mobile networks and the phone numbers you enter. SMS is used where needed.",
       ],
     },
