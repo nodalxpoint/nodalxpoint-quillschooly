@@ -195,5 +195,6 @@ Rules:
 - The site must stay fully static (no server actions, API routes, dynamic rendering, request APIs). Metadata routes (`robots`, `sitemap`, `opengraph-image`, `llms.txt`) declare `dynamic = "force-static"`.
 - `next/link`, `usePathname` and metadata files handle basePath. `next/image` and `<img>` do not: files from `public/` go through `asset("/images/...")` in `site.js`.
 - Canonical / og:url / JSON-LD / sitemap stay on `SITE.url` (quillschool.com). Do not change `metadataBase`.
+- Keep `supportsImmutableAssets: false` in the export config: on Vercel, chunks in `_next/static/immutable/` inside `public/` make the deployment fail.
 - Without `BASE_PATH` (plain `npm run dev` / `npm run build` in this folder) the site runs at the root, as on quillschool.com.
 - Test: from the repo root, `npm run build && npx next start`, then open `/quillschool` and its pages.

@@ -20,6 +20,12 @@ function run(cmd) {
 if (!existsSync(join(app, "node_modules")) || process.env.CI || process.env.VERCEL) run("npm ci");
 run("npx next build");
 
+// Vercel refuses to deploy any public file under _next/static/immutable/ (reserved for framework output).
+if (existsSync(join(app, "out", "_next", "static", "immutable"))) {
+  console.error("[quillschool] out/_next/static/immutable exists: set supportsImmutableAssets: false in quillschool/next.config.mjs");
+  process.exit(1);
+}
+
 rmSync(target, { recursive: true, force: true });
 cpSync(join(app, "out"), target, { recursive: true });
 console.log(`[quillschool] copied out/ -> public/quillschool`);

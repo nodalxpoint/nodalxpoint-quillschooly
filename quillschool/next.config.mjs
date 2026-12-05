@@ -20,6 +20,10 @@ const nextConfig = {
     output: "export",
     // A static export has no image optimisation server.
     images: { unoptimized: true },
+    // On Vercel the Next.js adapter turns on immutable assets, which puts chunks in
+    // _next/static/immutable/. Vercel rejects that folder inside public/ (where this export
+    // is copied), so keep all chunks in _next/static/.
+    supportsImmutableAssets: false,
   }),
 };
 
